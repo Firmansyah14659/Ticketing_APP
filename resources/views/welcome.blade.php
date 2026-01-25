@@ -44,6 +44,18 @@
             </div>
         </div>
     </nav>
+    
+    @if (session('success'))
+        <div class="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-lg px-4">
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative shadow-lg" role="alert">
+                <strong class="font-bold">Berhasil!</strong>
+                <span class="block sm:inline">{{ session('success') }}</span>
+                <span class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.parentElement.remove();">
+                    <svg class="fill-current h-6 w-6 text-green-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><title>Close</title><path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z"/></svg>
+                </span>
+            </div>
+        </div>
+    @endif
 
     <!-- Hero Section -->
     <div class="w-full flex flex-col justify-center items-center bg-[#1e40af] text-white min-h-screen pt-20">
@@ -68,50 +80,26 @@
             @if($events->count() > 0)
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach($events as $event)
-                        <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                            <div class="h-48 bg-gray-200 relative">
-                                {{-- Conditional image selection based on keywords --}}
-                                @php
-                                    $img = 'sample_event.png';
-                                    $title = strtolower($event->judul . ' ' . ($event->kategori->nama ?? ''));
-                                    
-                                    if (str_contains($title, 'festival') || str_contains($title, 'makanan')) {
-                                        $img = 'festival.jpg';
-                                    } elseif (str_contains($title, 'konser') || str_contains($title, 'rock')) {
-                                        $img = 'concert.jpg';
-                                    } elseif (str_contains($title, 'pameran') || str_contains($title, 'seni')) {
-                                        $img = 'art.jpg';
-                                    }
-                                @endphp
-                                <img src="{{ asset('images/events/' . $img) }}" alt="{{ $event->judul }}" class="w-full h-full object-cover">
-                                <div class="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-xs font-bold text-blue-600 shadow-sm">
-                                    {{ $event->kategori->nama ?? 'Event' }}
-                                </div>
-                            </div>
-                            <div class="p-6">
-                                <div class="text-sm text-blue-600 font-semibold mb-2">
-                                    <i class="far fa-calendar-alt mr-1"></i> {{ \Carbon\Carbon::parse($event->tanggal_waktu)->format('d M Y, H:i') }}
-                                </div>
-                                <h3 class="text-xl font-bold text-gray-900 mb-2 truncate" title="{{ $event->judul }}">{{ $event->judul }}</h3>
-                                <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ $event->deskripsi }}</p>
-                                
-                                <div class="flex items-center justify-between mt-4">
-                                    <div class="text-gray-500 text-sm">
-                                        <i class="fas fa-map-marker-alt mr-1"></i> {{ Str::limit($event->lokasi, 20) }}
-                                    </div>
-                                    <a href="{{ route('event.show', $event->id) }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
-                                        Beli Tiket
-                                    </a>
-                                </div>
-                                <div class="mt-2 text-md font-bold text-green-600">
-                                    @if($event->tikets->count() > 0)
-                                        Rp {{ number_format($event->tikets->min('harga'), 0, ',', '.') }}
-                                    @else
-                                        Gratis
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                        @php
+                            $img = 'sample_event.png';
+                            $title = strtolower($event->judul . ' ' . ($event->kategori->nama ?? ''));
+                            
+                            if (str_contains($title, 'festival') || str_contains($title, 'makanan')) {
+                                $img = 'festival.jpg';
+                            } elseif (str_contains($title, 'konser') || str_contains($title, 'rock')) {
+                                $img = 'concert.jpg';
+                            } elseif (str_contains($title, 'pameran') || str_contains($title, 'seni')) {
+                                $img = 'art.jpg';
+                            }
+                        @endphp
+                        <x-user.event-card 
+                            :title="$event->judul"
+                            :date="$event->tanggal_waktu"
+                            :location="$event->lokasi"
+                            :price="$event->tikets->min('harga') ?? 0"
+                            :image="$img"
+                            :href="route('event.show', $event->id)"
+                        />
                     @endforeach
                 </div>
             @else

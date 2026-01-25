@@ -24,7 +24,14 @@
                         <td>{{ $history->created_at->format('d M Y') }}</td>
                         <td>{{ number_format($history->total_harga, 0, ',', '.') }}</td>
                         <td>
-                            <a href="{{ route('admin.histories.show', $history->id) }}" class="btn btn-sm btn-info text-white">Detail</a>
+                            <div class="flex gap-2">
+                                <a href="{{ route('admin.histories.show', $history->id) }}" class="btn btn-sm btn-info text-white">Detail</a>
+                                <form action="{{ route('admin.histories.destroy', $history->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-error text-white">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty

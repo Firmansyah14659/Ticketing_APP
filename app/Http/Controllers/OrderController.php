@@ -53,6 +53,6 @@ class OrderController extends Controller
             $tiket->decrement('stok', $request->jumlah);
         });
 
-        return redirect()->route('admin.histories.index')->with('success', 'Tiket berhasil dibeli!');
+        return redirect('/')->with('success', 'Tiket telah anda beli');
     }
 }
